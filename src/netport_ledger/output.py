@@ -12,7 +12,13 @@ class OutputError(ValueError):
 
 def _resolve(path: Path) -> Path:
     try:
-        return path.resolve()
+        try:
+            # Non-strict resolve stopped raising for symlink loops in Python
+            # 3.13. Resolve existing paths strictly on every supported version.
+            return path.resolve(strict=True)
+        except FileNotFoundError:
+            # Report files and their parent directories may legitimately be new.
+            return path.resolve(strict=False)
     except RuntimeError as exc:
         # Python 3.11/3.12 report a symlink loop as RuntimeError, later versions
         # may raise OSError instead (which the CLI already handles).
