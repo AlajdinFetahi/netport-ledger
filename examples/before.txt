@@ -1,0 +1,6 @@
+Switch01#show interfaces status
+Port      Name               Status       Vlan       Duplex  Speed  Type
+Gi1/0/1   Core Uplink        connected    trunk      a-full  a-1000 10/100/1000BaseTX
+Gi1/0/2   Accounting PC      connected    20         a-full  a-100  10/100/1000BaseTX
+Gi1/0/3   Visitor Desk       notconnect   30         auto    auto   10/100/1000BaseTX
+Gi1/0/4   Camera Entrance    connected    40         a-full  a-100  10/100/1000BaseTX
