@@ -5,7 +5,7 @@ from pathlib import Path
 
 from netport_ledger.audit import build_report, threshold_hit
 from netport_ledger.cli import main
-from netport_ledger.parser import ParseError, parse_interfaces_status, parse_file
+from netport_ledger.parser import ParseError, parse_interfaces_status, parse_file, read_snapshot
 from netport_ledger.render import html_report
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -35,9 +35,9 @@ class ParsingTests(unittest.TestCase):
 class AuditTests(unittest.TestCase):
     def setUp(self):
         a, b = EXAMPLES / "before.txt", EXAMPLES / "after.txt"
-        self.report = build_report(parse_file(a), parse_file(b), a, b)
+        self.report = build_report(read_snapshot(a), read_snapshot(b))
 
-    def test_detects_vlan_status_speed(self):
+    def test_detects_demo_vlan_and_status_changes(self):
         changes = {(c["port"], c["field"]) for c in self.report["changes"]}
         self.assertIn(("Gi1/0/2", "vlan"), changes)
         self.assertIn(("Gi1/0/3", "status"), changes)
@@ -52,19 +52,19 @@ class AuditTests(unittest.TestCase):
 
     def test_clean_comparison(self):
         a = EXAMPLES / "before.txt"
-        ports = parse_file(a)
-        self.assertEqual(build_report(ports, ports, a, a)["summary"]["changes"], 0)
+        snapshot = read_snapshot(a)
+        self.assertEqual(build_report(snapshot, snapshot)["summary"]["changes"], 0)
 
     def test_report_escapes_user_input(self):
         a = EXAMPLES / "before.txt"
-        ports = parse_file(a)
-        raw = (a.read_text()).replace("Accounting PC", "<script>bad</script>")
+        snapshot = read_snapshot(a)
+        raw = a.read_text(encoding="utf-8").replace("Accounting PC", "<script>".ljust(13))
         with tempfile.TemporaryDirectory() as d:
             changed = Path(d) / "changed.txt"
-            changed.write_text(raw)
-            report = build_report(ports, parse_file(changed), a, changed)
+            changed.write_text(raw, encoding="utf-8")
+            report = build_report(snapshot, read_snapshot(changed))
             html = html_report(report)
-            self.assertNotIn("<script>bad</script>", html)
+            self.assertNotIn("<script>", html)
             self.assertIn("&lt;script&gt;", html)
 
     def test_json_output_and_exit_codes(self):

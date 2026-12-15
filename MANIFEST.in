@@ -1,0 +1,11 @@
+include LICENSE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
+include pyproject.toml MANIFEST.in
+recursive-include src/netport_ledger *.py
+recursive-include examples *.txt
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include docs *.md
+prune reports
+prune private
+prune real-data
+global-exclude __pycache__ *.py[cod] .DS_Store *.pem *.secret .env

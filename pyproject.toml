@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,17 +9,30 @@ description = "Offline, read-only Cisco switchport inventory and change audit re
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{name = "NetPort Ledger contributors"}]
+dependencies = []
 keywords = ["network-automation", "switchport", "cisco", "network-audit", "netops"]
 classifiers = [
+  "Development Status :: 3 - Alpha",
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Operating System :: OS Independent",
   "Topic :: System :: Networking :: Monitoring",
 ]
+
+[project.urls]
+Repository = "https://github.com/AlajdinFetahi/netport-ledger"
+Issues = "https://github.com/AlajdinFetahi/netport-ledger/issues"
+Changelog = "https://github.com/AlajdinFetahi/netport-ledger/blob/main/CHANGELOG.md"
 
 [project.scripts]
 netport-ledger = "netport_ledger.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["netport_ledger*"]
+namespaces = false

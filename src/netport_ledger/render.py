@@ -1,8 +1,31 @@
 """Portable HTML-escaped report generation, with no remote assets or scripts."""
 from __future__ import annotations
 
+import csv
+import io
 from html import escape
 from typing import Any
+
+
+def inventory_csv(report: dict[str, Any]) -> str:
+    """Export inventory with formula-like cells escaped for spreadsheet import.
+
+    JSON remains the lossless structured format. CSV cells beginning with a
+    formula prefix (after leading whitespace) are prefixed with an apostrophe.
+    """
+    fields = ("port", "name", "status", "vlan", "duplex", "speed", "media_type")
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\r\n")
+    writer.writerow(fields)
+    for row in report["inventory"]:
+        values = []
+        for field in fields:
+            value = str(row[field])
+            if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")):
+                value = "'" + value
+            values.append(value)
+        writer.writerow(values)
+    return output.getvalue()
 
 
 def html_report(report: dict[str, Any]) -> str:
@@ -21,6 +44,11 @@ def html_report(report: dict[str, Any]) -> str:
         ("port", "name", "status", "vlan", "duplex", "speed", "media_type")) + "</tr>"
         for p in report["inventory_after"]
     )
+    redaction = (
+        '<p class="notice">Interface descriptions are hidden. Port identifiers, '
+        'VLANs, source filenames and hashes remain visible.</p>'
+        if report.get("redacted_descriptions") else ""
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NetPort Ledger — Network Change Audit</title>
@@ -38,7 +66,7 @@ th{{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#58627c}}
 code{{white-space:nowrap}}.meta{{font-size:12px;overflow-wrap:anywhere}}footer{{font-size:12px;margin-top:28px;color:var(--muted)}}
 </style></head><body><main>
 <div class="brand">NETPORT LEDGER / OPEN SOURCE</div><h1>Switchport change audit</h1>
-<p>Read-only offline assessment • {e(report['generated_at'])}</p>
+<p>Offline assessment • {e(report['generated_at'])}</p>{redaction}
 <div class="stats"><div class="stat"><strong>{e(summary['ports_after'])}</strong><small>Ports (after)</small></div>
 <div class="stat"><strong>{e(summary['changed_ports'])}</strong><small>Changed ports</small></div>
 <div class="stat"><strong>{e(summary['high'])}</strong><small>High-severity changes</small></div>
